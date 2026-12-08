@@ -8,6 +8,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(MECHASHIP_TEST_HELD_POWER_SWITCH "Ignore a held power switch during bench tests" OFF)
 option(MECHASHIP_ESC_PROTECTION "Hold actuator outputs at zero during ESC startup" OFF)
+option(MECHASHIP_SERVO_REVERSE "Reverse the steering servo direction" OFF)
 
 # Initialise pico_sdk from installed location
 # (note this can come from environment, CMake cache etc)
@@ -54,6 +55,10 @@ endif()
 
 if(MECHASHIP_ESC_PROTECTION)
     target_compile_definitions(mechaship_fw PRIVATE MECHASHIP_ESC_PROTECTION=1)
+endif()
+
+if(MECHASHIP_SERVO_REVERSE)
+    target_compile_definitions(mechaship_fw PRIVATE MECHASHIP_SERVO_REVERSE=1)
 endif()
 
 pico_set_program_name(mechaship_fw "mechaship_fw")

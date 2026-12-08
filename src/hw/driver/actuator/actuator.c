@@ -67,6 +67,9 @@ float actuator_get_key_degree(void) {
   float degree = ((float)(s_key_pulse_now - s_key_pulse_0_degree) /
                   (float)(s_key_pulse_180_degree - s_key_pulse_0_degree)) *
                  180.0f;
+#ifdef MECHASHIP_SERVO_REVERSE
+  degree = 180.0f - degree;
+#endif
 
   if (degree < 0.0f) {
     degree = 0.0f;
@@ -84,11 +87,14 @@ void actuator_set_key_degree(float degree) {
     degree = s_key_max;
   }
 
-  uint16_t pulse = s_key_pulse_0_degree + (uint16_t)((s_key_pulse_180_degree - s_key_pulse_0_degree) * (degree / 180.0f));
+#ifdef MECHASHIP_SERVO_REVERSE
+  degree = 180.0f - degree;
+#endif
 
-  pwm_set_gpio_level(HWCONF_PIN_PWM_SERVO, pulse);
+  int32_t pulse_range = (int32_t)s_key_pulse_180_degree - s_key_pulse_0_degree;
+  uint16_t pulse = s_key_pulse_0_degree + (int32_t)(pulse_range * (degree / 180.0f));
 
-  s_key_pulse_now = pulse;
+  actuator_set_key_pulse(pulse);
 }
 
 void actuator_set_key_pulse(uint16_t us) {
